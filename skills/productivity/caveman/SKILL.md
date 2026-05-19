@@ -47,5 +47,3 @@ Example -- destructive op:
 > ```
 >
 > Caveman resume. Verify backup exist first.
-
-Source: https://github.com/mattpocock/skills/blob/main/skills/productivity/caveman/SKILL.md

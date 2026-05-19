@@ -6,15 +6,15 @@ Each skill is a folder with a `SKILL.md` (YAML frontmatter + body) and any suppo
 
 Daily code work.
 
-- **[zoom-out](./engineering/zoom-out/SKILL.md)** — Tell the agent to zoom out and map the relevant modules / callers at a higher abstraction. Originally from [mattpocock/skills](https://github.com/mattpocock/skills).
+- **[zoom-out](./engineering/zoom-out/SKILL.md)** — Tell the agent to zoom out and map the relevant modules / callers at a higher abstraction.
 
 ## Productivity
 
 Non-code workflow.
 
-- **[grill-me](./productivity/grill-me/SKILL.md)** — Relentlessly interview the user about a plan or design until every branch of the decision tree is resolved. Originally from [mattpocock/skills](https://github.com/mattpocock/skills).
-- **[handoff](./productivity/handoff/SKILL.md)** — Compact the current conversation into a handoff document for the next session. Originally from [mattpocock/skills](https://github.com/mattpocock/skills).
-- **[caveman](./productivity/caveman/SKILL.md)** — Ultra-compressed responses. Cuts ~75% of tokens without losing technical accuracy. Originally from [mattpocock/skills](https://github.com/mattpocock/skills).
+- **[grill-me](./productivity/grill-me/SKILL.md)** — Relentlessly interview the user about a plan or design until every branch of the decision tree is resolved.
+- **[handoff](./productivity/handoff/SKILL.md)** — Compact the current conversation into a handoff document for the next session.
+- **[caveman](./productivity/caveman/SKILL.md)** — Ultra-compressed responses. Cuts ~75% of tokens without losing technical accuracy.
 
 ## Frontend
 

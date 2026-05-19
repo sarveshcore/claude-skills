@@ -14,8 +14,6 @@ After a few months of daily Claude Code use, three patterns become obvious:
 
 This repo is what I actually use. It's batteries-included for solo product work, but designed so you can fork it and bend it to your stack in under an hour.
 
-Credit: the four base skills (`grill-me`, `handoff`, `caveman`, `zoom-out`) come from [mattpocock/skills](https://github.com/mattpocock/skills), which is where a lot of this discipline came from.
-
 ## What's in here
 
 ```
@@ -109,19 +107,6 @@ A few common edits:
 - `bash-guard.sh` blocks a sensible default set. Add patterns relevant to your stack (e.g. `terraform destroy`, `kubectl delete`, `psql -c "DELETE"`).
 - The `CLAUDE.md.example` references `/commit` and `/commit-push-pr` slash commands from the [`commit-commands` marketplace plugin](https://github.com/anthropics/claude-code-commands). If you don't use it, replace those lines with however you commit.
 
-## Skills intentionally NOT included
-
-If you also use [mattpocock/skills](https://github.com/mattpocock/skills), the following overlap. Pick whichever discipline you prefer:
-
-| Skipped here | Reason |
-|---|---|
-| `diagnose` (mattpocock) | Overlaps with `superpowers:systematic-debugging` |
-| `tdd` (mattpocock) | Overlaps with `superpowers:test-driven-development` |
-| `grill-with-docs` (mattpocock) | The plain `grill-me` is the 80% case for most repos |
-| `git-guardrails-claude-code` (mattpocock) | This repo's `bash-guard.sh` is the equivalent |
-| `write-a-skill` (mattpocock) | Anthropic ships `skill-creator` in the default marketplace |
-| `to-issues`, `to-prd`, `triage`, `improve-codebase-architecture` (mattpocock) | Useful but heavier; add them when the project warrants it |
-
 ## Prerequisites
 
 - [Claude Code](https://claude.com/claude-code) installed
@@ -130,4 +115,8 @@ If you also use [mattpocock/skills](https://github.com/mattpocock/skills), the f
 
 ## License
 
-[MIT](./LICENSE). Fork it, ship it, change it, sell it. Attribution to upstream (mattpocock) is appreciated where the four base skills are used unchanged.
+[MIT](./LICENSE). Fork it, ship it, change it, sell it.
+
+## Credits
+
+The base ideas for the `grill-me`, `handoff`, `caveman`, and `zoom-out` skills draw on [mattpocock/skills](https://github.com/mattpocock/skills), also MIT-licensed.
