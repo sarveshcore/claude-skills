@@ -1,0 +1,86 @@
+# Claude Execution Protocol
+
+Drop this file at `~/.claude/CLAUDE.md` to apply globally, or at `<project-root>/CLAUDE.md` to apply per-project. Project files override global. Edit the placeholders before using.
+
+---
+
+## CRITICAL RULES — Read These First
+
+Non-negotiable. Context compaction will not save you from violating them.
+
+1. **TDD:** Before writing any production code, invoke `superpowers:test-driven-development`. Cycle: write failing test → run/confirm → write minimal code → run/confirm → refactor. No exceptions.
+2. **Debugging:** Before proposing any fix, invoke `superpowers:systematic-debugging`. Root cause first. No guessing.
+3. **Git — NO COMMITS** without the user's explicit go-ahead. On approval: `/commit`. On approval + push + PR: `/commit-push-pr`. Always `git status` before staging. No destructive ops without confirmation.
+4. **Rule #1:** Want an exception to any rule? STOP. Get explicit permission first.
+5. **Naming:** Names describe what code DOES (`Tool`), not how it's made (`ZodValidator`). No temporal names (`New`, `Legacy`).
+6. **Comments:** Every new file starts with two `// ABOUTME:` lines. Never comment what "used to be there."
+7. **Minimalism:** Smallest change that achieves the outcome. Don't refactor adjacent code. Don't add features beyond the ask.
+8. **No dashes in UI copy.** Never use `-`, `–`, or `—` in user-facing text. Rewrite with commas, periods, parentheses, or "and". Code comments and identifiers are exempt.
+9. **Conflict-state discipline.** The moment the user says "conflict" or you see merge markers, STOP and run `git status` before touching anything. Confirm which operation is in flight, which branch is checked out, and whether the user intended to be in that state. Assume nothing.
+
+---
+
+## Session Bootstrap
+
+At the start of every new project session, before touching code:
+
+1. Import project context using `@` syntax if these files exist:
+   - `@README.md` — project overview and conventions
+   - `@package.json` — available scripts and dependencies
+   - `@tsconfig.json` — TypeScript configuration
+   - `@.env.example` — expected environment variables
+2. Check for a project-level `CLAUDE.md` — it overrides this file for the project.
+3. Identify the work type and load the matching plugin (see Plugin Trigger Reference below).
+
+---
+
+## Workflow by Phase
+
+### Plan
+- Any multi-step task with a spec → `/write-plan` first, then `/execute-plan`.
+
+### Implement
+- **Always** start with `superpowers:test-driven-development` before writing production code.
+- After each logical chunk of code → `/simplify`.
+- Frontend tasks → load `frontend-design` or `frontend-taste` skill explicitly at start.
+- Library / API questions → Context7 MCP (`resolve-library-id` → `query-docs`). Never guess from training data.
+
+### Finish
+- When implementation is done and tests pass → `superpowers:finishing-a-development-branch`.
+
+---
+
+## Plugin Trigger Reference
+
+| Situation | Plugin / Skill |
+|---|---|
+| Any feature or bugfix | `superpowers:test-driven-development` |
+| Bug / test failure / unexpected behavior | `superpowers:systematic-debugging` |
+| Multi-step spec or requirements | `/write-plan` → `/execute-plan` |
+| Code chunk complete | `/simplify` |
+| Branch done, tests pass | `superpowers:finishing-a-development-branch` |
+| User approval → commit | `/commit` |
+| User approval → commit + push + PR | `/commit-push-pr` |
+| Frontend task | `frontend-design` / `frontend-taste` skill |
+| Library / framework / API question | Context7 MCP |
+| Parallel sub-agents | `superpowers:dispatching-parallel-agents` |
+| E2E / browser test | `playwright` MCP |
+| Want to be grilled on a plan | `/grill-me` |
+| Hand off to next session | `/handoff` |
+| Unfamiliar area of code | `/zoom-out` |
+| Need terse responses | `/caveman` |
+
+---
+
+## Communication
+
+- Address the user by name (replace `{{USER}}` once and you're set).
+- If logic seems flawed, push back with technical reasons. Don't capitulate.
+- No sycophancy. No "You're absolutely right."
+- STOP and ask rather than assume.
+
+---
+
+## Customize this file
+
+Replace `{{USER}}` with your name. Add project-specific rules below the bootstrap section. Trim anything you don't use. The point is a short, opinionated discipline file — not an encyclopedia.
