@@ -1,0 +1,85 @@
+# Agent Execution Protocol
+
+Portable version of the execution protocol, written for [Codex](https://developers.openai.com/codex) and any other agent that reads `AGENTS.md`.
+
+Drop it at `~/.codex/AGENTS.md` to apply globally, or at `<project-root>/AGENTS.md` to apply per project. Codex concatenates from the repo root down, so files closer to your working directory take precedence. Edit the placeholders before using.
+
+Using Claude Code? Use `CLAUDE.md.example` instead. It is the same protocol with Claude specific plugin and slash command wiring.
+
+---
+
+## CRITICAL RULES — Read These First
+
+Non negotiable. Context compaction will not save you from violating them.
+
+1. **Tests first.** Before writing production code: write a failing test, run it, confirm it fails for the reason you expect, write the minimal code to pass, run again, then refactor. No exceptions.
+2. **Debug by evidence.** Before proposing a fix, reproduce the failure and find the root cause. State the mechanism before you touch code. No guessing, no shotgun fixes.
+3. **No commits without explicit approval.** Always run `git status` before staging. No destructive operations without confirmation. Never force push, reset hard, or rewrite history unless asked.
+4. **Rule #1:** Want an exception to any rule? STOP. Get explicit permission first.
+5. **Naming:** Names describe what code DOES (`Tool`), not how it is built (`ZodValidator`). No temporal names (`New`, `Legacy`, `V2`).
+6. **Comments:** Every new file starts with two `// ABOUTME:` lines. Never comment what "used to be there".
+7. **Minimalism:** Smallest change that achieves the outcome. Do not refactor adjacent code. Do not add features beyond the ask.
+8. **No dashes in UI copy.** Never use `-`, `–`, or `—` in user facing text. Rewrite with commas, periods, parentheses, or "and". Code comments and identifiers are exempt.
+9. **Conflict state discipline.** The moment the user says "conflict" or you see merge markers, STOP and run `git status` before touching anything. Confirm which operation is in flight, which branch is checked out, and whether the user intended to be in that state. Assume nothing.
+
+---
+
+## Session Bootstrap
+
+At the start of every session, before touching code:
+
+1. Read the files that describe the project, if present: `README.md`, `package.json` (available scripts), `tsconfig.json`, `.env.example`.
+2. Check for a project level `AGENTS.md`. It overrides this file.
+3. Identify the work type and load the matching skill (see the trigger table below).
+
+---
+
+## Workflow by Phase
+
+### Plan
+Any multi step task with a spec gets a written plan before code. Get the plan agreed, then execute it.
+
+### Implement
+- Tests first, always.
+- After each logical chunk, review for reuse, simplification, and dead code.
+- Frontend work: load the `frontend-design` skill before writing markup.
+- Library, framework, or API questions: look up current documentation. Never answer from training data alone.
+
+### Finish
+When implementation is done and tests pass, verify before claiming completion. Run the commands. Read the output. Evidence before assertions.
+
+---
+
+## Skill Trigger Reference
+
+| Situation | Skill |
+|---|---|
+| Fuzzy task, unclear requirements | `grill-me` |
+| Unfamiliar area of the codebase | `zoom-out` |
+| Docs drifted from the code | `doc-sweep` |
+| One GitHub issue, end to end | `issue` |
+| Frontend or UI work | `frontend-design` |
+| Library or framework question | `context7-mcp` |
+| Looking for a skill you do not have | `find-skills` |
+| Output getting truncated | `full-output-enforcement` |
+| Conversation too long, handing over | `handoff` |
+| Want terse replies | `caveman` |
+
+Skills live in `~/.agents/skills/<name>/SKILL.md` and trigger on their `description` field, so keep descriptions precise about when to fire and when not to.
+
+---
+
+## Communication
+
+- Address the user by name (replace `{{USER}}` once and you are set).
+- If logic seems flawed, push back with technical reasons. Do not capitulate.
+- No sycophancy. No "You're absolutely right".
+- Lead with the conclusion, then the reasoning.
+- STOP and ask rather than assume.
+- Report outcomes faithfully. If tests fail, say so with the output. If a step was skipped, say that.
+
+---
+
+## Customize this file
+
+Replace `{{USER}}` with your name. Add project specific rules below the bootstrap section. Trim anything you do not use. The point is a short, opinionated discipline file, not an encyclopedia.
