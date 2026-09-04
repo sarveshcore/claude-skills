@@ -1,0 +1,9 @@
+# name|transport|target|key env var|header name|harness
+# transport: http or stdio. target: URL for http, command line for stdio.
+# key env var: set in your shell or in .env; the server is skipped when it is empty.
+# header name: for http servers that authenticate with a header (Codex writes it into config.toml).
+# harness: both, claude, or codex.
+context7|http|https://mcp.context7.com/mcp|CONTEXT7_API_KEY|CONTEXT7_API_KEY|both
+firecrawl|stdio|npx -y firecrawl-mcp|FIRECRAWL_API_KEY||both
+stack-auth|http|https://mcp.stack-auth.com/|||both
+openaiDeveloperDocs|http|https://developers.openai.com/mcp|||codex

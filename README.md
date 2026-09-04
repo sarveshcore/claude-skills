@@ -1,114 +1,166 @@
 # claude-skills
 
-An opinionated, easy to adapt starter set for coding agents: skills, sub agents, hooks, and a global execution protocol.
+An opinionated, easy to adapt toolkit for coding agents: an execution protocol, skills, sub agents, slash commands, hooks, plugins, and MCP servers, with an installer that sets all of it up in one go.
 
-Works with **[Claude Code](https://claude.com/claude-code)** and **[Codex](https://developers.openai.com/codex)**. Skills use the same `SKILL.md` format on both, so the same set installs to either, or both. Run `./install.sh` and your agent picks them up next session. Each piece is small, readable, and meant to be edited.
+Works with **[Claude Code](https://claude.com/claude-code)** and **[Codex](https://developers.openai.com/codex)**. Skills, agents, commands, and hooks all have a home on both harnesses, and the plugins come from the same marketplace on both, so one install gives you the same working setup whichever agent you open.
 
-## Why this repo exists
+## Fastest path: let your agent do it
 
-After a few months of daily agent use, three patterns become obvious:
+```bash
+git clone https://github.com/sarveshcore/claude-skills.git
+cd claude-skills
+codex        # or: claude
+```
 
-1. **The default agent is too eager.** It implements before aligning. It explains what you already see in the diff. It capitulates the moment you push back. You can fix all three with a short discipline file and a few skills.
-2. **Skills accumulate quietly.** Without an index, you forget half of what you have installed. A flat, documented set you actually understand beats a sprawling marketplace you do not.
-3. **Most "AI engineering" content is process heavy** (BMAD, Spec Kit, GSD). Useful in places, but the moment something breaks you cannot see *why*. The pieces here are small enough to read in one sitting and rewrite in an afternoon.
+Then say **"set me up"**. The agent reads [`AGENTS.md`](./AGENTS.md) (Claude Code reads [`CLAUDE.md`](./CLAUDE.md), which points at the same file), detects which harnesses you have, previews the install, runs it, asks you for the two optional API keys by name, and finishes with a verification table. It never commits, never touches files outside the install targets, and never guesses a key.
 
-This repo is what I actually use. It is batteries included for solo product work, and designed so you can fork it and bend it to your stack in under an hour.
+## Fastest path: one command
+
+```bash
+./install.sh --all --user "Your Name"     # files, hooks wiring, plugins, MCP servers without keys
+cp .env.example .env && $EDITOR .env       # add CONTEXT7_API_KEY and FIRECRAWL_API_KEY
+./install.sh --all --mcp-only              # register the servers that needed keys
+./install.sh --all --verify                # one PASS or MISSING line per item
+```
+
+Use `--claude` or `--codex` instead of `--all` for one harness. Anything already present at a target is backed up to `~/.agent-skills-backup-<timestamp>/` first, and an existing protocol file is never overwritten (a `.new` sibling is written instead).
+
+| Flag | What it does |
+|---|---|
+| `--claude`, `--codex`, `--all` | Pick the target. With no flag, whichever of `~/.claude` and `~/.codex` exists is used. |
+| `--user "Name"` | Name used when the protocol addresses you. Defaults to `git config user.name`. |
+| `--skills-only`, `--agents-only`, `--commands-only`, `--hooks-only`, `--rules-only`, `--protocol-only`, `--plugins-only`, `--mcp-only` | Install one slice. |
+| `--no-plugins`, `--no-mcp` | Skip the network steps. |
+| `--dry-run` | Print the plan, change nothing. |
+| `--verify` | Check the installed state against this repo. Exits non zero if anything is missing. |
+
+## What gets installed and where
+
+| Component | Claude Code | Codex | Source |
+|---|---|---|---|
+| Skills | `~/.claude/skills/<name>/` | `~/.agents/skills/<name>/` | `skills/**` |
+| Protocol | `~/.claude/CLAUDE.md` | `$CODEX_HOME/AGENTS.md` | `CLAUDE.md.example`, `AGENTS.md.example` |
+| Agents | `~/.claude/agents/*.md` | `$CODEX_HOME/agents/*.toml` | `agents/`, `agents/codex/` |
+| Commands | `~/.claude/commands/*.md` | `$CODEX_HOME/prompts/*.md` | `commands/`, `commands/codex/` |
+| Hooks | `~/.claude/hooks/` wired into `settings.json` | `$CODEX_HOME/hooks/` wired into `hooks.json` | `hooks/` |
+| Rules | `~/.claude/rules/*.md` | folded into `AGENTS.md` | `rules/` |
+| Plugins | `claude plugin install` | `codex plugin add` | `plugins.txt` |
+| MCP servers | `claude mcp add` | `codex mcp add` | `mcp-servers.txt` |
+
+`$CODEX_HOME` defaults to `~/.codex`. The installer respects it if you have set it.
 
 ## What's in here
 
 ```
 .
-├── CLAUDE.md.example     # Execution protocol for Claude Code → ~/.claude/CLAUDE.md
-├── AGENTS.md.example     # Execution protocol for Codex       → ~/.codex/AGENTS.md
-├── install.sh            # Installs into Claude Code, Codex, or both (with backups)
-├── skills/               # Portable. Work on both agents.
-│   ├── engineering/      # zoom-out, doc-sweep, issue
-│   ├── productivity/     # grill-me, handoff, caveman, find-skills, full-output-enforcement
-│   └── frontend/         # frontend-design, context7-mcp, image-to-code,
-│                         #   imagegen-frontend-web, imagegen-frontend-mobile, stitch-design-taste
-├── agents/               # Claude Code only — architecture-advisor, bug-hunter, code-security-reviewer,
-│                         #   test-writer, issue-reader, workspace-conductor, professor-timmy
-├── commands/             # Claude Code only — /doc-sweep, /watch-pushes
-├── hooks/                # Claude Code only — bash-guard.sh, auto-format.sh
-└── rules/                # Claude Code only — context7.md
+├── AGENTS.md              # Setup guide the agent follows when you open this repo
+├── CLAUDE.md              # Pointer to AGENTS.md for Claude Code
+├── install.sh             # The installer. Idempotent, backs up, verifies.
+├── plugins.txt            # Plugin manifest, one name@marketplace per line
+├── mcp-servers.txt        # MCP manifest, one server per line
+├── .env.example           # Names of the keys the MCP step reads
+├── CLAUDE.md.example      # Execution protocol for Claude Code
+├── AGENTS.md.example      # Execution protocol for Codex, same rules, Codex paths
+├── examples/              # Reference settings.json, config.toml, hooks.json
+├── skills/
+│   ├── engineering/       # zoom-out, doc-sweep, issue, vibe-security
+│   ├── productivity/      # grill-me, handoff, caveman, find-skills, full-output-enforcement
+│   └── frontend/          # frontend-design, frontend-taste, context7-mcp, image-to-code,
+│                          #   imagegen-frontend-web, imagegen-frontend-mobile, stitch-design-taste
+├── agents/                # Claude Code agents (markdown) and agents/codex/ (TOML), same seven
+├── commands/              # /doc-sweep, /watch-pushes, /learning-scout; commands/codex/ holds variants
+├── hooks/                 # bash-guard.sh, auto-format.sh
+├── rules/                 # context7.md (Claude Code)
+└── tests/                 # install.test.sh, runs the installer against a throwaway HOME
 ```
 
 Each subdirectory has its own README explaining the pieces in detail.
+
+## Plugins
+
+The protocol leans on a set of marketplace plugins: `superpowers` for the TDD, debugging, and brainstorming workflows, `commit-commands` for `/commit`, `code-simplifier` for `/simplify`, `feature-dev`, `code-review`, `context7`, `frontend-design`, `playwright`, `github`, `skill-creator`, `claude-md-management`, `typescript-lsp`, `security-guidance`, `ralph-loop`, and `vercel`. All of them come from the `anthropics/claude-plugins-official` marketplace, which both Claude Code and Codex can read.
+
+[`plugins.txt`](./plugins.txt) lists them, one per line. The installer adds the marketplace if it is not known yet and installs whatever is not already present. Delete lines you do not want. Warp terminal users can uncomment the `warp` entry.
+
+## MCP servers
+
+[`mcp-servers.txt`](./mcp-servers.txt) lists the servers: Context7 for library docs, Firecrawl for web scraping, Stack Auth, and the OpenAI developer docs (Codex only). Context7 and Firecrawl need an API key. Put the keys in `.env` (copy `.env.example`, it is gitignored) or export them in your shell, then run `./install.sh --all --mcp-only`. A server whose key is missing is reported and skipped, never registered half configured.
+
+Codex has no CLI flag for HTTP headers, so for Context7 the installer appends an `http_headers` block to `config.toml` after registering the URL. It does this once and leaves an existing block alone.
+
+To add a server, add one line to the manifest in the format described at the top of the file and rerun the MCP step.
 
 ## Compatibility
 
 | Component | Claude Code | Codex | Notes |
 |---|---|---|---|
-| Skills | ✅ | ✅ | Identical `SKILL.md` format (`name` + `description` frontmatter) |
-| Execution protocol | ✅ `CLAUDE.md` | ✅ `AGENTS.md` | Two variants of the same rules |
-| Sub agents | ✅ | ❌ | Claude Code feature |
-| Slash commands | ✅ | ❌ | Claude Code feature |
-| Hooks | ✅ | ❌ | Claude Code `settings.json` feature |
-| Rules | ✅ | ❌ | Claude Code feature. The Codex protocol folds the useful parts inline |
+| Skills | ✅ | ✅ | Identical `SKILL.md` format |
+| Execution protocol | ✅ `CLAUDE.md` | ✅ `AGENTS.md` | Same rules, harness specific paths |
+| Sub agents | ✅ markdown | ✅ TOML | Same seven agents in both formats |
+| Slash commands | ✅ `commands/` | ✅ `prompts/` | Codex loads them as custom prompts |
+| Hooks | ✅ `settings.json` | ✅ `hooks.json` | Same JSON shape, wired by the installer |
+| Rules | ✅ | folded in | The Codex protocol carries the rule inline |
+| Plugins | ✅ | ✅ | Same marketplace |
+| MCP servers | ✅ | ✅ | Same manifest |
 
-## Install
+## Workflow: how to actually use this
 
-### Option A — Run the installer
+| Moment | What to do |
+|---|---|
+| Starting a fuzzy task | `grill-me`, get interviewed until you have actually decided what to build |
+| Exploring unfamiliar code | `zoom-out` |
+| Docs drifted from the code | `/doc-sweep` |
+| One GitHub issue, end to end | `/issue <number>` |
+| Watching the repo for pushes | `/watch-pushes` |
+| Stuck and unsure what to learn next | `/learning-scout`, get a short, just in time resource list |
+| Before shipping anything with auth, payments, or user data | `vibe-security` |
+| Looking for a skill you do not have | `find-skills` |
+| Agent truncating its output | `full-output-enforcement` |
+| Any UI work | `frontend-taste` (image first, anti slop gate) or `frontend-design` |
+| Need design references before building | `imagegen-frontend-web` or `imagegen-frontend-mobile` |
+| Building a site from a design image | `image-to-code` |
+| Setting a project's design system | `stitch-design-taste` |
+| Library or framework question | `context7-mcp` |
+| Want terse replies for a while | `caveman` (stop with `normal mode`) |
+| Conversation getting long, handing over | `handoff` |
+| Architectural question | dispatch the `architecture-advisor` agent |
+| Hard bug | dispatch the `bug-hunter` agent |
+| Code chunk done | dispatch the `code-security-reviewer` agent |
+| Needs test coverage | dispatch the `test-writer` agent |
+| Read only investigation | dispatch the `issue-reader` agent |
+| Gmail, Docs, Drive, Calendar | dispatch the `workspace-conductor` agent |
+| Want something explained plainly | dispatch the `professor-timmy` agent |
 
-```bash
-git clone https://github.com/sarveshcore/claude-skills.git
-cd claude-skills
+`bash-guard.sh` intercepts destructive commands (pushes, hard resets, recursive deletes from root, table drops) before they fire, and `auto-format.sh` runs Prettier on every edited file using the project's own Prettier install. Both run on both harnesses.
 
-./install.sh --claude     # Claude Code only
-./install.sh --codex      # Codex only
-./install.sh --all        # both
-./install.sh              # auto detects whichever you already have
-```
+The protocol file is where the discipline lives: tests first, debugging order, naming, comments, minimalism, git authorization. Read it before anything else.
 
-Component flags if you only want one slice:
-
-```bash
-./install.sh --all --skills-only
-./install.sh --claude --agents-only
-./install.sh --claude --commands-only
-./install.sh --claude --hooks-only
-./install.sh --claude --rules-only
-./install.sh --all --dry-run        # show what would happen, change nothing
-```
-
-Anything already present at the target is backed up to `~/.agent-skills-backup-<timestamp>/` first. Nothing is deleted.
-
-Where things land:
-
-| | Claude Code | Codex |
-|---|---|---|
-| Skills | `~/.claude/skills/<name>/` | `~/.agents/skills/<name>/` |
-| Protocol | `~/.claude/CLAUDE.md` | `~/.codex/AGENTS.md` |
-| Agents, commands, hooks, rules | `~/.claude/…` | not applicable |
-
-### Option B — Cherry pick by hand
-
-Everything is plain files. Copy what you want:
+## Updating
 
 ```bash
-# Claude Code
-cp -R skills/productivity/grill-me ~/.claude/skills/
-cp agents/bug-hunter.md ~/.claude/agents/
-cp hooks/bash-guard.sh ~/.claude/hooks/ && chmod +x ~/.claude/hooks/bash-guard.sh
-
-# Codex
-mkdir -p ~/.agents/skills
-cp -R skills/productivity/grill-me ~/.agents/skills/
+git pull
+./install.sh --all --user "Your Name"
 ```
 
-For the protocol, copy and edit:
+Backups are taken on every run, and your existing protocol file is never overwritten. If the protocol changed upstream, diff the `.new` sibling and merge what you want.
 
-```bash
-# Claude Code
-cp CLAUDE.md.example ~/.claude/CLAUDE.md && $EDITOR ~/.claude/CLAUDE.md
+## Customizing
 
-# Codex
-cp AGENTS.md.example ~/.codex/AGENTS.md && $EDITOR ~/.codex/AGENTS.md
-```
+This repo is meant to be **forked, not depended on**. Three layers to adapt:
 
-Replace `{{USER}}` with your name and trim what you do not use.
+1. **The protocol.** Trim sections you do not use. Add a project specific `CLAUDE.md` or `AGENTS.md` per repo.
+2. **Any skill or agent.** Skills are short prompts in `SKILL.md`. Agents are longer system prompts. Both are plain text.
+3. **Add your own.** New skill: make a folder under `skills/<bucket>/`, drop in a `SKILL.md` with `name` and `description` frontmatter, rerun `./install.sh`. The `description` decides when the skill fires, so be precise about when it should and should not trigger. New agent: a markdown file in `agents/` and a TOML file in `agents/codex/`. New command: a markdown file in `commands/`; the filename becomes the command. New plugin or MCP server: one line in the manifest.
 
-For Claude Code hooks, you also need to wire them into `~/.claude/settings.json`. See [hooks/README.md](./hooks/README.md).
+A few common edits:
+
+- The `code-security-reviewer` agent assumes you care about OWASP style web issues. Rewrite it for embedded, ML, or data work.
+- `bash-guard.sh` blocks a sensible default set. Add patterns relevant to your stack (`terraform destroy`, `kubectl delete`, `psql -c "DELETE"`).
+- Both protocol files reference the plugins in `plugins.txt`. If you drop a plugin, drop the lines that call it.
+
+## Optional extras
+
+**ui-ux-pro-max** is a large UI/UX intelligence pack (styles, palettes, font pairings, per stack component guidance). It is about 2 MB of CSV data and Python scripts and carries no license file, so it is not vendored here. Ask the `find-skills` skill to locate and install it if you want it.
 
 ## Codex notes
 
@@ -122,66 +174,21 @@ For Claude Code hooks, you also need to wire them into `~/.claude/settings.json`
   ```
 
 - **Protocol precedence.** Codex concatenates `AGENTS.md` from the repo root down, so a project file appends to (and overrides) your global `~/.codex/AGENTS.md`. Put durable rules in the global file and project specifics in the repo.
-- **`CODEX_HOME`.** If you have set it, the installer respects it instead of `~/.codex`.
-
-## Workflow — how to actually use this
-
-| Moment | What to do |
-|---|---|
-| Starting a fuzzy task | `grill-me` — get interviewed until you have actually decided what to build |
-| Exploring unfamiliar code | `zoom-out` |
-| Docs drifted from the code | `/doc-sweep` |
-| One GitHub issue, end to end | `/issue <number>` |
-| Watching the repo for pushes | `/watch-pushes` |
-| Looking for a skill you do not have | `find-skills` |
-| Agent truncating its output | `full-output-enforcement` |
-| Frontend work | `frontend-design` |
-| Need design references before building | `imagegen-frontend-web` or `imagegen-frontend-mobile` |
-| Building a site from a design image | `image-to-code` |
-| Setting a project's design system | `stitch-design-taste` |
-| Library or framework question | `context7-mcp` |
-| Want terse replies for a while | `caveman` (stop with `normal mode`) |
-| Conversation getting long, handing over | `handoff` |
-| Architectural question (Claude Code) | dispatch the `architecture-advisor` agent |
-| Hard bug (Claude Code) | dispatch the `bug-hunter` agent |
-| Code chunk done (Claude Code) | dispatch the `code-security-reviewer` agent |
-| Needs test coverage (Claude Code) | dispatch the `test-writer` agent |
-| Read only investigation (Claude Code) | dispatch the `issue-reader` agent on `haiku` |
-| Gmail, Docs, Drive, Calendar (Claude Code) | dispatch the `workspace-conductor` agent |
-| Want something explained plainly (Claude Code) | dispatch the `professor-timmy` agent |
-
-On Claude Code, `bash-guard.sh` intercepts destructive commands (`git push`, `git reset --hard`, `rm -rf /`, `DROP TABLE`) before they fire, and `auto-format.sh` runs Prettier on every edited file using the project's own Prettier install.
-
-The protocol file is where the discipline lives: tests first, debugging order, naming, comments, minimalism, git authorization. Read it before anything else.
-
-## Customizing
-
-This repo is meant to be **forked, not depended on**. Three layers to adapt:
-
-1. **Replace `{{USER}}`** in the protocol file with your name. Trim sections you do not use. Add a project specific file per repo.
-2. **Edit any skill or agent.** Skills are short prompts in `SKILL.md`. Agents are longer system prompts. Both are plain markdown.
-3. **Add your own.** New skill: make a folder under `skills/<bucket>/`, drop in a `SKILL.md` with `name` and `description` frontmatter, re run `./install.sh`. The `description` is what decides when the skill fires, so be precise about when it should and should not trigger. New agent: drop a markdown file in `agents/` with frontmatter, and set `model` by role (`haiku` for read only work, `sonnet` for coding, `opus` for planning). New slash command: drop a markdown file in `commands/`; the filename becomes the command.
-
-A few common edits:
-
-- The `code-security-reviewer` agent assumes you care about OWASP style web issues. Rewrite it for embedded, ML, or data work.
-- `bash-guard.sh` blocks a sensible default set. Add patterns relevant to your stack (`terraform destroy`, `kubectl delete`, `psql -c "DELETE"`).
-- `CLAUDE.md.example` references the `superpowers` plugin and `/commit` style slash commands. `AGENTS.md.example` deliberately does not, since those are Claude Code specific. If you do not use them, replace those lines with however you work.
-
-## Recommended companions
-
-Skills I use daily but that are **not mine**, so they are not vendored here. Install them separately:
-
-- **vibe-security** — audits codebases for the security mistakes AI coding assistants introduce: exposed keys, broken access control, missing auth validation, insecure payment flows. By Chris Raroque, MIT licensed.
-- **ui-ux-pro-max** — a large UI/UX intelligence pack covering styles, palettes, font pairings, and per-stack component guidance.
-
-The [`find-skills`](./skills/productivity/find-skills/SKILL.md) skill in this repo will locate and install both.
+- **Reference config.** [`examples/config.toml.example`](./examples/config.toml.example) shows the model, plugin, and MCP shape the installer produces.
 
 ## Prerequisites
 
-- [Claude Code](https://claude.com/claude-code) or [Codex](https://developers.openai.com/codex)
-- `jq` on PATH (used by the Claude Code hooks)
-- Optional: the [`superpowers` plugin](https://github.com/obra/superpowers-marketplace) for the TDD, debugging, and brainstorming skills that `CLAUDE.md.example` references
+- [Claude Code](https://claude.com/claude-code) or [Codex](https://developers.openai.com/codex) on PATH
+- `jq` on PATH (the hooks parse JSON, and the installer uses it to merge hook wiring)
+- `git`
+
+## Tests
+
+```bash
+bash tests/install.test.sh
+```
+
+Runs the installer against a throwaway `HOME` with stub `claude` and `codex` binaries, so nothing on your machine is touched.
 
 ## License
 
@@ -189,4 +196,4 @@ The [`find-skills`](./skills/productivity/find-skills/SKILL.md) skill in this re
 
 ## Credits
 
-The base ideas for the `grill-me`, `handoff`, `caveman`, and `zoom-out` skills draw on [mattpocock/skills](https://github.com/mattpocock/skills), also MIT licensed.
+The base ideas for the `grill-me`, `handoff`, `caveman`, and `zoom-out` skills draw on [mattpocock/skills](https://github.com/mattpocock/skills), also MIT licensed. `vibe-security` is by Chris Raroque, MIT licensed, included with its license metadata intact.

@@ -1,6 +1,6 @@
 # Hooks
 
-Shell scripts that Claude Code runs at specific points in the tool-call lifecycle (PreToolUse, PostToolUse, etc.). Configure them in `~/.claude/settings.json`.
+Shell scripts that Claude Code and Codex run at specific points in the tool call lifecycle (PreToolUse, PostToolUse, and so on). Both harnesses use the same JSON shape: Claude Code in `~/.claude/settings.json`, Codex in `~/.codex/hooks.json`.
 
 ## Available
 
@@ -9,7 +9,7 @@ Shell scripts that Claude Code runs at specific points in the tool-call lifecycl
 
 ## Wiring up
 
-After `./install.sh` copies the scripts to `~/.claude/hooks/`, add to `~/.claude/settings.json`:
+`./install.sh` copies the scripts to `~/.claude/hooks/` and `~/.codex/hooks/`, then merges the wiring into `~/.claude/settings.json` and `~/.codex/hooks.json` using `jq`. Existing keys in those files are kept and a rerun does not duplicate entries. The result looks like this (Claude paths shown; Codex uses `~/.codex/hooks/`):
 
 ```json
 {
@@ -18,7 +18,7 @@ After `./install.sh` copies the scripts to `~/.claude/hooks/`, add to `~/.claude
       {
         "matcher": "Bash",
         "hooks": [
-          { "type": "command", "command": "~/.claude/hooks/bash-guard.sh" }
+          { "type": "command", "command": "bash /Users/you/.claude/hooks/bash-guard.sh" }
         ]
       }
     ],
@@ -26,7 +26,7 @@ After `./install.sh` copies the scripts to `~/.claude/hooks/`, add to `~/.claude
       {
         "matcher": "Edit|Write",
         "hooks": [
-          { "type": "command", "command": "~/.claude/hooks/auto-format.sh" }
+          { "type": "command", "command": "bash /Users/you/.claude/hooks/auto-format.sh", "async": true }
         ]
       }
     ]
@@ -34,13 +34,13 @@ After `./install.sh` copies the scripts to `~/.claude/hooks/`, add to `~/.claude
 }
 ```
 
-If `~/.claude/settings.json` already exists, merge into the existing `hooks` object rather than overwriting it.
+`auto-format` runs asynchronously so a slow Prettier never blocks the agent. If `jq` is not installed the installer prints this block for you to paste in by hand.
 
 ## Requirements
 
-- `jq` must be on PATH (hooks parse JSON from stdin).
+- `jq` must be on PATH (hooks parse JSON from stdin, and the installer uses it to merge the wiring).
 - `auto-format.sh` looks for `<project-root>/node_modules/.bin/prettier`. If your project doesn't use Prettier, the hook is a no-op.
 
 ## Customizing bash-guard
 
-Add or remove patterns by editing the script. Each pattern is one `grep -qE` block that calls `block "reason"`. Keep the reason message short — it surfaces directly to the agent.
+Add or remove patterns by editing the script. Each pattern is one `grep -qE` block that calls `block "reason"`. Keep the reason message short, it surfaces directly to the agent.

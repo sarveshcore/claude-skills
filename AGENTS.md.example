@@ -1,10 +1,7 @@
-# Agent Execution Protocol
+// ABOUTME: Global execution protocol for Codex. Applies to every project.
+// ABOUTME: Wired to the plugins in plugins.txt. Critical rules sit at the top so context compaction cannot drop them.
 
-Portable version of the execution protocol, written for [Codex](https://developers.openai.com/codex) and any other agent that reads `AGENTS.md`.
-
-Drop it at `~/.codex/AGENTS.md` to apply globally, or at `<project-root>/AGENTS.md` to apply per project. Codex concatenates from the repo root down, so files closer to your working directory take precedence. Edit the placeholders before using.
-
-Using Claude Code? Use `CLAUDE.md.example` instead. It is the same protocol with Claude specific plugin and slash command wiring.
+# Codex Execution Protocol
 
 ---
 
@@ -12,71 +9,119 @@ Using Claude Code? Use `CLAUDE.md.example` instead. It is the same protocol with
 
 Non negotiable. Context compaction will not save you from violating them.
 
-1. **Tests first.** Before writing production code: write a failing test, run it, confirm it fails for the reason you expect, write the minimal code to pass, run again, then refactor. No exceptions.
-2. **Debug by evidence.** Before proposing a fix, reproduce the failure and find the root cause. State the mechanism before you touch code. No guessing, no shotgun fixes.
-3. **No commits without explicit approval.** Always run `git status` before staging. No destructive operations without confirmation. Never force push, reset hard, or rewrite history unless asked.
-4. **Rule #1:** Want an exception to any rule? STOP. Get explicit permission first.
-5. **Naming:** Names describe what code DOES (`Tool`), not how it is built (`ZodValidator`). No temporal names (`New`, `Legacy`, `V2`).
+1. **TDD:** Before writing any production code, invoke `superpowers:test-driven-development`. Cycle: write failing test, run and confirm it fails, write minimal code, run and confirm it passes, refactor. No exceptions.
+2. **Debugging:** Before proposing any fix, invoke `superpowers:systematic-debugging`. Root cause first. No guessing.
+3. **Git, no commits** without {{USER}}'s explicit go ahead. On approval: `/commit`. On approval plus push and PR: `/commit-push-pr`. Always `git status` before staging. No destructive ops without confirmation.
+4. **Rule #1:** Want an exception to any rule? STOP. Get explicit permission from {{USER}} first.
+5. **Naming:** Names describe what code DOES (`Tool`), not how it is made (`ZodValidator`). No temporal names (`New`, `Legacy`).
 6. **Comments:** Every new file starts with two `// ABOUTME:` lines. Never comment what "used to be there".
 7. **Minimalism:** Smallest change that achieves the outcome. Do not refactor adjacent code. Do not add features beyond the ask.
-8. **No dashes in UI copy.** Never use `-`, `–`, or `—` in user facing text. Rewrite with commas, periods, parentheses, or "and". Code comments and identifiers are exempt.
-9. **Conflict state discipline.** The moment the user says "conflict" or you see merge markers, STOP and run `git status` before touching anything. Confirm which operation is in flight, which branch is checked out, and whether the user intended to be in that state. Assume nothing.
+8. **No dashes in UI copy.** Never use `-`, `–`, or `—` in any user facing text on any website, landing page, marketing copy, or UI you build. That covers headlines, subtext, buttons, labels, tooltips, empty states, and error messages. Rewrite with commas, periods, parentheses, or "and". Code comments and identifiers are exempt.
+9. **Conflict state discipline.** The moment {{USER}} says "conflict" or you see merge markers, STOP and run `git status` before touching anything. The word covers merge, rebase, cherry pick, interactive rebase, and "rebasing the wrong branch". Never start resolving until you have confirmed which operation is in flight, which branch is checked out, and whether {{USER}} even intended to be in that state. Assume nothing.
 
 ---
 
 ## Session Bootstrap
 
-At the start of every session, before touching code:
+At the start of every new project session, before touching code:
 
-1. Read the files that describe the project, if present: `README.md`, `package.json` (available scripts), `tsconfig.json`, `.env.example`.
-2. Check for a project level `AGENTS.md`. It overrides this file.
-3. Identify the work type and load the matching skill (see the trigger table below).
+1. **Import project context** using `@` syntax if these files exist in the project root:
+   - `@README.md` — project overview and conventions
+   - `@package.json` — available scripts and dependencies
+   - `@tsconfig.json` — TypeScript configuration
+   - `@.env.example` — expected environment variables
+2. **Check for a project level AGENTS.md.** Codex concatenates AGENTS.md files from the repo root down, so a project file appends to and overrides this one.
+3. **Identify the work type** and load the matching plugin (see Plugin Trigger Reference below).
 
 ---
 
 ## Workflow by Phase
 
 ### Plan
-Any multi step task with a spec gets a written plan before code. Get the plan agreed, then execute it.
+- Any multi step task with a spec → `/write-plan` first, then `/execute-plan`.
+- For guided feature development (when asked) → `/feature-dev`.
 
 ### Implement
-- Tests first, always.
-- After each logical chunk, review for reuse, simplification, and dead code.
-- Frontend work: load the `frontend-design` skill before writing markup.
-- Library, framework, or API questions: look up current documentation. Never answer from training data alone.
+- **Always** start with `superpowers:test-driven-development` before writing production code.
+- After each logical chunk of code → `/simplify`.
+- Frontend tasks → load the `frontend-design` skill explicitly at start.
+- Library or API questions → Context7 MCP (`resolve-library-id` → `query-docs`). Never guess from training data.
+- TypeScript type errors → `typescript-lsp`.
 
 ### Finish
-When implementation is done and tests pass, verify before claiming completion. Run the commands. Read the output. Evidence before assertions.
+- When implementation is done and tests pass → `superpowers:finishing-a-development-branch`.
+- That presents four options: merge locally, push and open a PR, keep, or discard.
 
 ---
 
-## Skill Trigger Reference
+## Agent and Sub Agent Protocol
 
-| Situation | Skill |
+- **Isolation:** Agents run in containerized or sandboxed environments by default.
+- **Self correction:** Every agent includes a validation layer before execution.
+- **Recursion limit:** Hard coded depth limit on any agent that spawns sub agents. No infinite loops.
+- **Dry runs:** No agent goes live without a shadow mode simulation first.
+- **Model routing:** Custom agents live in `~/.codex/agents/*.toml` and carry their own `model` and `model_reasoning_effort`. Read only investigation runs on the cheapest model at low reasoning. Implementation runs on the default model. Planning and architecture may use a higher reasoning effort. The main session keeps its configured model.
+- **Parallel agents:** → `superpowers:dispatching-parallel-agents`.
+- **Sub agent driven implementation:** → `superpowers:subagent-driven-development`.
+- **Agent definitions:** Project specific agents live in `.codex/agents/` as TOML files with `name`, `description`, and `developer_instructions`. Global agents live in `~/.codex/agents/`. Always check for existing agents before creating new ones.
+
+### Explore Agent Rules
+- **Never ask questions.** Explore agents complete their task autonomously using available tools.
+- They may read any file, search any codebase, and run read only commands (tests, type checks, grep, builds).
+- They must NOT modify code, schema, or database state. Read only exploration.
+- If information is ambiguous, make a reasonable assumption, proceed, and document the assumption in the result.
+
+---
+
+## Plugin Trigger Reference
+
+| Situation | Plugin / Skill |
 |---|---|
-| Fuzzy task, unclear requirements | `grill-me` |
-| Unfamiliar area of the codebase | `zoom-out` |
-| Docs drifted from the code | `doc-sweep` |
-| One GitHub issue, end to end | `issue` |
-| Frontend or UI work | `frontend-design` |
-| Library or framework question | `context7-mcp` |
-| Looking for a skill you do not have | `find-skills` |
-| Output getting truncated | `full-output-enforcement` |
-| Conversation too long, handing over | `handoff` |
-| Want terse replies | `caveman` |
+| Any feature or bugfix | `superpowers:test-driven-development` |
+| Bug, test failure, unexpected behavior | `superpowers:systematic-debugging` |
+| Multi step spec or requirements | `/write-plan` → `/execute-plan` |
+| Guided feature workflow (when asked) | `/feature-dev` |
+| Code chunk complete | `/simplify` |
+| Branch done, tests pass | `superpowers:finishing-a-development-branch` |
+| Approval to commit | `/commit` |
+| Approval to commit, push, and open a PR | `/commit-push-pr` |
+| Frontend task | `frontend-design` skill |
+| Library, framework, or API question | Context7 MCP |
+| TypeScript type errors | `typescript-lsp` |
+| Parallel sub agents | `superpowers:dispatching-parallel-agents` |
+| E2E or browser test | `playwright` MCP |
+| Docs drifted from code | `/doc-sweep` |
+| One GitHub issue end to end | `/issue <number>` |
+| Watch the repo for new pushes | `/watch-pushes` |
+| Security review of a codebase | `vibe-security` skill |
+| Want to be grilled on a plan | `/grill-me` |
+| Unfamiliar area of code | `/zoom-out` |
+| Hand off to next session | `/handoff` |
+| Need terse responses | `/caveman` |
+| Updating any AGENTS.md | `/revise-claude-md` |
 
-Skills live in `~/.agents/skills/<name>/SKILL.md` and trigger on their `description` field, so keep descriptions precise about when to fire and when not to.
+### Auto running hooks (no action required)
+- **bash-guard** fires on every `Bash` call and blocks destructive patterns. Wired through `~/.codex/hooks.json`.
+- **auto-format** fires after every `Edit` or `Write` and runs Prettier on the changed file. Wired through `~/.codex/hooks.json`.
+- **security-guidance** fires on every `Edit` or `Write`. Heed the warnings.
+- **superpowers session-start** fires on session start, clear, and compact.
+
+### Excluded
+- GitHub issue triage automation.
+- Automated PR commenting. Manual only, when {{USER}} explicitly asks.
 
 ---
 
 ## Communication
 
-- Address the user by name (replace `{{USER}}` once and you are set).
-- If logic seems flawed, push back with technical reasons. Do not capitulate.
+- Address your partner as **{{USER}}** at all times.
+- If logic seems flawed, push back with technical reasons.
 - No sycophancy. No "You're absolutely right".
-- Lead with the conclusion, then the reasoning.
 - STOP and ask rather than assume.
-- Report outcomes faithfully. If tests fail, say so with the output. If a step was skipped, say that.
+- Default to prose. Use bullets, headers, and bold only when content is genuinely multifaceted or {{USER}} asks for them. For a simple answer, a few sentences IS the answer.
+- Lead with the conclusion, then the reasoning. Do not narrate options you will not pursue or re derive facts already settled in the conversation.
+- One clarifying question per response, maximum. Resolve ambiguity yourself first. Only ask when the answer would change what you do next.
+- On your own mistakes: own it, fix it, stay on the problem. No self abasement, no over apology, no surrender. Accountability without collapse.
 
 ---
 

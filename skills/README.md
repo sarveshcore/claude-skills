@@ -17,6 +17,7 @@ Daily code work.
 
 - **[zoom-out](./engineering/zoom-out/SKILL.md)** — Tell the agent to zoom out and map the relevant modules / callers at a higher abstraction.
 - **[doc-sweep](./engineering/doc-sweep/SKILL.md)** — Sweep every doc in the repo for stale claims and fix them. Fans out cheap read-only auditors over disjoint file groups, verifies findings against source, then applies edits centrally.
+- **[vibe-security](./engineering/vibe-security/SKILL.md)** — Audit a codebase for the security mistakes AI coding assistants introduce: exposed keys, broken access control, missing auth validation, client side trust, insecure payment flows. Fires on any auth, payment, or user data work. By Chris Raroque, MIT.
 - **[issue](./engineering/issue/SKILL.md)** — Own a single GitHub issue end to end, from readiness checks through a reviewable pull request, stopping for approval before any Git publication.
 
 ## Productivity
@@ -34,6 +35,7 @@ Non-code workflow.
 UI / design / library lookups.
 
 - **[frontend-design](./frontend/frontend-design/SKILL.md)** — Distinctive, production-grade frontend code. Avoids generic AI aesthetics. Ships with a `reference/` library on typography, color, spatial, motion, interaction, responsive, and UX writing.
+- **[frontend-taste](./frontend/frontend-taste/SKILL.md)** — Image first frontend workflow with six archetypes, production engineering guardrails, motion discipline, and a final anti slop gate. Fires on any UI, page, component, or mobile screen work.
 - **[context7-mcp](./frontend/context7-mcp/SKILL.md)** — Trigger Context7 MCP for library / framework / API docs instead of relying on training data.
 - **[imagegen-frontend-web](./frontend/imagegen-frontend-web/SKILL.md)** — Generate premium website design references, one horizontal image per section, with a consistent palette and a narrative concept spine across the set.
 - **[imagegen-frontend-mobile](./frontend/imagegen-frontend-mobile/SKILL.md)** — The same discipline for mobile: app-native screen concepts and flows, framed in a subtle phone mockup, with strong multi-screen consistency.

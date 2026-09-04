@@ -1,8 +1,7 @@
+// ABOUTME: Global execution protocol for Claude Code. Applies to every project.
+// ABOUTME: Wired to the plugins in plugins.txt. Critical rules sit at the top so context compaction cannot drop them.
+
 # Claude Execution Protocol
-
-Drop this file at `~/.claude/CLAUDE.md` to apply globally, or at `<project-root>/CLAUDE.md` to apply per project. Project files override global. Replace `{{USER}}` before using.
-
-Using Codex? Use `AGENTS.md.example` instead. Same rules, without the Claude specific plugin wiring.
 
 ---
 

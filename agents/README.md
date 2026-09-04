@@ -1,6 +1,6 @@
 # Agents
 
-Hand-written sub-agents you can dispatch with the `Agent` tool. Each is a single markdown file with YAML frontmatter and a system prompt.
+Hand written sub agents you can dispatch from the main session. Each exists twice: a markdown file with YAML frontmatter for Claude Code, and a TOML file in `codex/` for Codex. Same seven agents, same instructions, harness specific packaging.
 
 ## Available
 
@@ -23,7 +23,23 @@ color: pink | blue | cyan | ...  # optional, for UI
 ---
 ```
 
-The body is the agent's system prompt — written in second person ("You are…"), describing its mission, principles, and process.
+The body is the agent's system prompt, written in second person ("You are…"), describing its mission, principles, and process.
+
+## Codex format
+
+Codex reads agents from `~/.codex/agents/*.toml`. The installer copies `codex/*.toml` there.
+
+```toml
+name = "kebab-case-name"
+description = "When to use this agent."
+nickname_candidates = ["Scout", "Probe"]   # optional
+model = "gpt-5.6-terra"                     # optional, defaults to the session model
+model_reasoning_effort = "low"              # optional
+sandbox_mode = "read-only"                  # optional
+developer_instructions = """
+The system prompt, same content as the markdown body.
+"""
+```
 
 ## Model routing
 
@@ -35,8 +51,8 @@ Set `model` by role rather than defaulting everything to the most capable option
 | Coding and implementation | `sonnet` |
 | Planning and architecture | `opus` |
 
-Orchestration (the main session) keeps the session default.
+Orchestration (the main session) keeps the session default. On Codex the same idea applies through `model` and `model_reasoning_effort` in the TOML file: cheap model and low effort for read only work, default for implementation, higher effort for planning.
 
 ## Customizing
 
-Edit the model field to control cost/quality. Edit the description to refine when Claude Code auto-routes work to the agent. The system-prompt body is yours to rewrite for your domain.
+Edit the model field to control cost and quality. Edit the description to refine when the harness routes work to the agent. The system prompt body is yours to rewrite for your domain. Keep the markdown and TOML versions in step when you change one.

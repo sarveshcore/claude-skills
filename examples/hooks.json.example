@@ -1,0 +1,21 @@
+{
+  "description": "Codex hooks wiring produced by install.sh. Replace /Users/you/.codex with your CODEX_HOME.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "bash /Users/you/.codex/hooks/bash-guard.sh" }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          { "type": "command", "command": "bash /Users/you/.codex/hooks/auto-format.sh", "async": true }
+        ]
+      }
+    ]
+  }
+}

@@ -9,3 +9,6 @@
 
 # Local install state
 install.log
+
+# Local secrets for the MCP step
+.env

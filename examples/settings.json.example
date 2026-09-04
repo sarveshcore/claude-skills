@@ -1,0 +1,50 @@
+{
+  "_comment": "Reference ~/.claude/settings.json. install.sh wires the hooks block for you; the rest is what the reference setup uses. Replace /Users/you with your home directory. Personal preferences such as remote control, push notifications, and voice are left out on purpose.",
+  "permissions": {
+    "defaultMode": "auto"
+  },
+  "model": "claude-fable-5-1[1m]",
+  "effortLevel": "high",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "bash /Users/you/.claude/hooks/bash-guard.sh" }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          { "type": "command", "command": "bash /Users/you/.claude/hooks/auto-format.sh", "async": true }
+        ]
+      }
+    ]
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "input=$(cat); cwd=$(echo \"$input\" | jq -r '.workspace.current_dir'); dir_name=$(basename \"$cwd\"); model=$(echo \"$input\" | jq -r '.model.display_name'); remaining=$(echo \"$input\" | jq -r '.context_window.remaining_percentage // empty'); GREEN=$(tput setaf 2); CYAN=$(tput setaf 6); BLUE=$(tput setaf 4); RED=$(tput setaf 1); YELLOW=$(tput setaf 3); RESET=$(tput sgr0); branch=\"\"; dirty=\"\"; is_repo=$(git -C \"$cwd\" --no-optional-locks rev-parse --is-inside-work-tree 2>/dev/null); if [ \"$is_repo\" = \"true\" ]; then branch=$(git -C \"$cwd\" --no-optional-locks branch --show-current 2>/dev/null); status_output=$(git -C \"$cwd\" --no-optional-locks status --porcelain 2>/dev/null); if [ -n \"$branch\" ] && [ -n \"$status_output\" ]; then dirty=\"1\"; fi; fi; out=\"${GREEN}➜${RESET}  ${CYAN}${dir_name}${RESET}\"; if [ -n \"$branch\" ]; then if [ -n \"$dirty\" ]; then out=\"${out} ${BLUE}git:(${RED}${branch}${BLUE})${RESET} ${YELLOW}✗${RESET}\"; else out=\"${out} ${BLUE}git:(${RED}${branch}${BLUE})${RESET}\"; fi; fi; session=\"$model\"; if [ -n \"$remaining\" ]; then pct=$(printf '%.0f' \"$remaining\"); session=\"${session:+$session } (${pct}% left)\"; fi; if [ -n \"$session\" ]; then out=\"${out}  ${session}\"; fi; printf '%s' \"$out\""
+  },
+  "enabledPlugins": {
+    "superpowers@claude-plugins-official": true,
+    "commit-commands@claude-plugins-official": true,
+    "code-simplifier@claude-plugins-official": true,
+    "feature-dev@claude-plugins-official": true,
+    "code-review@claude-plugins-official": true,
+    "context7@claude-plugins-official": true,
+    "frontend-design@claude-plugins-official": true,
+    "playwright@claude-plugins-official": true,
+    "github@claude-plugins-official": true,
+    "skill-creator@claude-plugins-official": true,
+    "claude-md-management@claude-plugins-official": true,
+    "typescript-lsp@claude-plugins-official": true,
+    "security-guidance@claude-plugins-official": true,
+    "ralph-loop@claude-plugins-official": true,
+    "vercel@claude-plugins-official": true
+  },
+  "_comment_warp": "Warp terminal users: add warp@claude-code-warp to enabledPlugins and declare the marketplace under extraKnownMarketplaces as {\"claude-code-warp\": {\"source\": {\"source\": \"github\", \"repo\": \"warpdotdev/claude-code-warp\"}}}.",
+  "tui": "fullscreen",
+  "theme": "dark-ansi"
+}
